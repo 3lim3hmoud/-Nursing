@@ -5,7 +5,7 @@ importScripts('https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js
 importScripts('https://www.gstatic.com/firebasejs/12.15.0/firebase-messaging-compat.js');
 
 // ─── Cache (غيّر VERSION كل ما ترفع تحديث جديد) ───
-const VERSION = 'v99';   // ← رفّعها عن v50 عشان يُجبر المتصفح يتحدث
+const VERSION = 'v100';   // ← رفّعها عن v50 عشان يُجبر المتصفح يتحدث
 const CACHE   = 'nursing-hub-' + VERSION;
 const ASSETS  = ['./', './index.html', './manifest.json'];
 
@@ -26,25 +26,40 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // لا تتدخل في طلبات الفيديو أو الصوت
+  const req = e.request;
+  const url = new URL(req.url);
+
+  // Only same-origin GETs. Never touch uploads (POST), external APIs (Firebase / Cloudinary / Workers).
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Never touch video/audio, and let the browser handle range requests (PDF streaming) itself.
   if (
-    e.request.destination === 'video' ||
-    e.request.destination === 'audio' ||
-    /\.(mp4|webm|mov|mp3|wav)$/i.test(e.request.url)
+    req.destination === 'video' ||
+    req.destination === 'audio' ||
+    /\.(mp4|webm|mov|mp3|wav)$/i.test(url.pathname) ||
+    req.headers.has('range')
   ) return;
 
-  // ما نتدخلش في الرفع (POST) ولا في الطلبات الخارجية (Cloudinary / Firebase / Workers...)
-  // لأن الـ Service Worker كان بيحوّل أي فشل شبكة فيها لـ "Failed to fetch"
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  // App shell is always cached (for offline); content files only when small.
+  const isShell = req.mode === 'navigate' ||
+    ASSETS.some(a => new URL(a, self.location).pathname === url.pathname);
+  const MAX_CACHE_BYTES = 1.5 * 1024 * 1024; // don't keep big PDFs in the cache (storage + memory cost)
 
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE).then(cache => cache.put(e.request, clone)).catch(() => {});
+        if (res.ok && res.type === 'basic') {
+          const len = parseInt(res.headers.get('content-length') || '0', 10);
+          const isPdf = (res.headers.get('content-type') || '').includes('pdf');
+          const tooBig = isPdf ? !(len && len <= MAX_CACHE_BYTES) : (len > MAX_CACHE_BYTES);
+          if (isShell || !tooBig) {
+            const clone = res.clone();
+            caches.open(CACHE).then(cache => cache.put(req, clone)).catch(() => {});
+          }
+        }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(req).then(r => r || Response.error()))
   );
 });
 

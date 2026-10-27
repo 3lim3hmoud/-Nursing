@@ -227,7 +227,7 @@
   }
 
   /* Dark mode video + overlay */
-  [data-theme="dark"] #bg-video { opacity: 0.55; filter: brightness(0.7) saturate(0.8); }
+  [data-theme="dark"] #bg-image { opacity: 0.55; filter: brightness(0.7) saturate(0.8); }
   [data-theme="dark"] .hero-overlay {
     background: linear-gradient(to bottom,
       rgba(4,12,8,0.55) 0%,
@@ -259,8 +259,8 @@
     border: 1px solid rgba(255,255,255,0.38);
     color: #fff;
     cursor: pointer;
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 4px 14px rgba(0,0,0,0.18);
     transition: all 0.25s ease;
     -webkit-tap-highlight-color: transparent;
@@ -292,8 +292,8 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 4px 14px rgba(0,0,0,0.18);
     transition: all 0.2s ease;
     white-space: nowrap;
@@ -601,7 +601,7 @@
     letter-spacing: -0.01em;
   }
 
-  #bg-video {
+  #bg-image {
     position: fixed;
     top: 0;
     left: 0;
@@ -721,8 +721,8 @@
     border: 1px solid rgba(255,255,255,0.32);
     border-radius: 100px;
     padding: 13px 20px;
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 8px 28px rgba(0,0,0,0.18);
     transition: all 0.2s ease;
   }
@@ -774,8 +774,8 @@
     left: 0;
     right: 0;
     background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255,255,255,0.7);
     border-radius: 16px;
     box-shadow: 0 16px 44px rgba(10,20,16,0.28);
@@ -883,8 +883,8 @@
     padding: 0.6rem 0.9rem;
     width: 190px;
     text-align: left;
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 12px 32px rgba(20,35,40,0.28);
     opacity: 0;
     transform: translateY(-8px) scale(0.96);
@@ -1072,8 +1072,8 @@
     transition: all 0.25s ease;
     position: relative;
     overflow: hidden;
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     box-shadow: 0 8px 32px rgba(20,35,40,0.12);
   }
   [data-theme="dark"] .year-card {
@@ -1337,8 +1337,8 @@
     border-radius: 100px;
     border: 1px solid rgba(28,37,43,0.18);
     background: rgba(255,255,255,0.3);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: rgba(28,37,43,0.65);
     font-family: 'Inter', sans-serif;
     font-size: 13px;
@@ -1383,8 +1383,8 @@
     padding: 1.25rem;
     cursor: pointer;
     transition: all 0.2s;
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     box-shadow: 0 6px 22px rgba(20,35,40,0.1);
   }
 
@@ -1516,8 +1516,8 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     box-shadow: 0 6px 22px rgba(20,35,40,0.1);
     overflow: hidden;
   }
@@ -1730,8 +1730,8 @@
     font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     transition: all 0.2s ease;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1862,8 +1862,8 @@
     border-radius: 20px;
     padding: 1.75rem;
     box-shadow: 0 24px 60px rgba(20,35,40,0.35);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     position: relative;
     animation: modalIn 0.25s ease;
   }
@@ -1985,8 +1985,8 @@
     border-radius: 50%;
     border: 1px solid rgba(255,255,255,0.38);
     background: rgba(255,255,255,0.18);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
@@ -2914,6 +2914,23 @@
   .inapp-notif-banner-text { font-size: 13px; color: var(--text-main, #0E1620); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inapp-notif-banner-close { background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-muted); padding: 0 0 0 6px; flex-shrink: 0; }
   [data-theme="dark"] .inapp-notif-banner { background: var(--bg-card); }
+
+/* ─── PERF: phones/tablets ───
+   Repeated glass cards are the expensive part (dozens of blurred layers per screen).
+   bg.jpg is already pre-blurred, so dropping backdrop-filter here keeps the look close. */
+@media (max-width: 900px), (pointer: coarse) {
+  .year-card, .subject-card, .resource-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html:not([data-theme="dark"]) .year-card { background: rgba(255,255,255,0.5); }
+  html:not([data-theme="dark"]) .year-card:hover { background: rgba(255,255,255,0.62); }
+  html:not([data-theme="dark"]) .subject-card:not(.practical-card) { background: rgba(255,255,255,0.5); }
+  html:not([data-theme="dark"]) .subject-card:not(.practical-card):hover { background: rgba(255,255,255,0.62); }
+  html:not([data-theme="dark"]) .resource-card { background: rgba(255,255,255,0.5); }
+  html:not([data-theme="dark"]) .resource-card:hover { background: rgba(255,255,255,0.6); }
+  html:not([data-theme="dark"]) .resource-card.expanded { background: rgba(255,255,255,0.68); }
+}
 </style>
 </head>
 <body>
@@ -3069,10 +3086,8 @@
 </script>
 
 
-<!-- ══════════════════════ VIDEO BACKGROUND ══════════════════════ -->
-<video id="bg-video" autoplay muted loop playsinline preload="auto">
-  <source src="bg.mp4" type="video/mp4">
-</video>
+<!-- ══════════════════════ BACKGROUND (static, pre-blurred — replaces the old 10MB bg.mp4) ══════════════════════ -->
+<img id="bg-image" src="bg.jpg" alt="" aria-hidden="true" decoding="async">
 
 <div class="contact-overlay" id="contactOverlay">
   <div class="contact-modal">
@@ -5404,49 +5419,7 @@ if ('serviceWorker' in navigator) {
 refreshProgressUI();
 
 
-// Ensure background video plays (fallback against autoplay restrictions)
-(function ensureVideoPlays() {
-  const vid = document.getElementById('bg-video');
-  if (!vid) return;
-  const tryPlay = () => {
-    const p = vid.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        // Autoplay blocked; retry on first user interaction
-        const retry = () => { vid.play(); document.removeEventListener('click', retry); document.removeEventListener('touchstart', retry); };
-        document.addEventListener('click', retry, { once: true });
-        document.addEventListener('touchstart', retry, { once: true });
-      });
-    }
-  };
-  if (vid.readyState >= 2) {
-    tryPlay();
-  } else {
-    vid.addEventListener('loadeddata', tryPlay, { once: true });
-  }
-  window.addEventListener('load', tryPlay);
 
-  // Recover from mid-playback freezes (buffering stalls, dropped frames, etc.)
-  let stallTimer = null;
-  const nudge = () => {
-    clearTimeout(stallTimer);
-    stallTimer = setTimeout(() => {
-      if (vid.paused || vid.readyState < 2) {
-        tryPlay();
-      } else {
-        // Still "playing" per the API but visually stuck: force a tiny seek to unstick decoding
-        try {
-          const t = vid.currentTime;
-          if (t > 0.05) vid.currentTime = t - 0.05;
-          vid.play();
-        } catch (e) {}
-      }
-    }, 1200);
-  };
-  ['waiting', 'stalled', 'suspend'].forEach(evt => vid.addEventListener(evt, nudge));
-  vid.addEventListener('playing', () => clearTimeout(stallTimer));
-  vid.addEventListener('error', tryPlay);
-})();
 
 /* ── Auth UI Controls ── */
 function openAuthModal() {

@@ -8472,6 +8472,191 @@ ${contextBlock}`;
 })();
 </script>
 
+<script>
+/* ══════════════ Back-button navigation + "new update" banner ══════════════
+   1) Phone back button / browser back = one step back inside the platform
+      (screen history + closes any open panel first). Back from Home leaves the app.
+   2) Checks for a new deployment and shows an "update available" banner. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var restoring = false;
+  var lastSubject = null;            // { k: 't' (theory) | 'p' (practical), i: index }
+  var lastSeen = null;               // history.state of the entry we are currently on
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function hasClass(id, c) { var el = $(id); return !!(el && el.classList.contains(c)); }
+
+  /* What screen is the user on right now? (read from the DOM) */
+  function derive() {
+    if (hasClass('favoritesView', 'active')) return { v: 'fav' };
+    if (hasClass('subjectView', 'active') && lastSubject && currentYear)
+      return { v: 'sub', y: currentYear, t: currentTerm, k: lastSubject.k, i: lastSubject.i };
+    if (hasClass('practicalView', 'active') && currentYear) return { v: 'prac', y: currentYear, t: currentTerm };
+    if (hasClass('yearView', 'active') && currentYear) return { v: 'year', y: currentYear, t: currentTerm };
+    return { v: 'home' };
+  }
+  function entryNav() { return history.state && history.state.nav; }
+
+  /* Record the current screen in the browser history */
+  function sync(mode) {
+    if (restoring) return;
+    var n = derive();
+    if (same(n, entryNav())) return;
+    var st = { nav: n };
+    try {
+      if (mode === 'replace') history.replaceState(st, ''); else history.pushState(st, '');
+      lastSeen = history.state;
+    } catch (e) {}
+  }
+
+  function wrap(name, mode, pre) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      if (pre) pre.apply(null, arguments);
+      var r = orig.apply(this, arguments);
+      if (r && typeof r.then === 'function') return r.then(function (v) { sync(mode); return v; });
+      sync(mode);
+      return r;
+    };
+  }
+  wrap('openYear', 'push');
+  wrap('openPractical', 'push');
+  wrap('openFavorites', 'push');
+  wrap('goHome', 'push');
+  wrap('switchTerm', 'replace');
+  wrap('openSubject', 'push', function (i) { lastSubject = { k: 't', i: i }; });
+  wrap('openPracticalSubject', 'push', function (i) { lastSubject = { k: 'p', i: i }; });
+
+  /* Re-show a screen from a history entry */
+  async function apply(n) {
+    if (!n || same(n, derive())) return;
+    restoring = true;
+    try {
+      switch (n.v) {
+        case 'fav': openFavorites(); break;
+        case 'year': openYear(n.y, n.t); break;
+        case 'prac': openYear(n.y, n.t); openPractical(); break;
+        case 'sub':
+          openYear(n.y, n.t);
+          if (n.k === 'p') { openPractical(); openPracticalSubject(n.i); }
+          else { await openSubject(n.i); }
+          break;
+        default: goHome();
+      }
+    } catch (e) { try { goHome(); } catch (e2) {} }
+    restoring = false;
+  }
+
+  /* Panels that should be closed by "back" before leaving the screen */
+  var OVERLAYS = [
+    ['adminChatView', 'closeAdminChat'], ['myChatView', 'closeMyChat'],
+    ['adminFilesOverlay', 'closeAdminFilesPanel'], ['adminAccessOverlay', 'closeAdminAccessPanel'],
+    ['adminAIOverlay', 'closeAdminAIPanel'], ['adminStatsOverlay', 'closeAdminStatsPanel'],
+    ['adminConvOverlay', 'closeAdminConversationsPanel'], ['adminOverlay', 'closeAdminPanel'],
+    ['notifPanelOverlay', 'closeNotifPanel'], ['contactOverlay', 'closeContact'],
+    ['dashboardPanel', 'closeDashboard'], ['aiChatPanel', 'toggleAIChat'],
+    ['userPopover', null], ['profilePopover', null]
+  ];
+  function closeTopOverlay() {
+    for (var k = 0; k < OVERLAYS.length; k++) {
+      var id = OVERLAYS[k][0], fn = OVERLAYS[k][1];
+      if (!hasClass(id, 'open')) continue;
+      if (fn && typeof window[fn] === 'function') window[fn](); else $(id).classList.remove('open');
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('popstate', function (e) {
+    var came = lastSeen;
+    lastSeen = e.state;
+    /* a panel is open → close it and stay on the same screen */
+    if (closeTopOverlay()) {
+      try { history.pushState(came || { nav: derive() }, ''); lastSeen = history.state; } catch (err) {}
+      return;
+    }
+    /* back pressed on Home → really leave the app */
+    if (e.state && e.state.base) { history.back(); return; }
+    apply(e.state && e.state.nav);
+  });
+
+  /* Initial history: [base] [current screen] so the first back press stays inside the app */
+  (function init() {
+    var st = history.state;
+    var restoreTo = st && st.nav && !st.base ? st.nav : null;     // page was reloaded on a screen
+    if (st && st.base) { lastSeen = st; return; }                // reloaded on the base entry
+    if (restoreTo) { lastSeen = st; apply(restoreTo); return; }
+    try {
+      history.replaceState({ base: true, nav: { v: 'home' } }, '');
+      history.pushState({ nav: { v: 'home' } }, '');
+      lastSeen = history.state;
+    } catch (e) {}
+  })();
+
+  /* ───────────── "New update available" banner ───────────── */
+  var baseSig = null, shown = false, dismissedSig = null;
+  function norm(t) { return (t || '').replace(/^W\//, '').replace(/"/g, ''); }
+  async function readSig() {
+    var ver = null, tag = null;
+    try {
+      var r = await fetch('./firebase-messaging-sw.js', { cache: 'no-store' });
+      if (r.ok) { var m = (await r.text()).match(/const\s+VERSION\s*=\s*['"]([^'"]+)['"]/); ver = m ? m[1] : null; }
+    } catch (e) {}
+    try {
+      var h = await fetch('./', { method: 'HEAD', cache: 'no-store' });
+      if (h.ok) tag = norm(h.headers.get('etag')) || norm(h.headers.get('last-modified')) || null;
+    } catch (e) {}
+    return (ver || tag) ? { ver: ver, tag: tag } : null;
+  }
+  function changed(a, b) {
+    if (!a || !b) return false;
+    if (a.ver && b.ver && a.ver !== b.ver) return true;
+    if (a.tag && b.tag && a.tag !== b.tag) return true;
+    return false;
+  }
+  async function checkForUpdate() {
+    if (shown || document.hidden) return;
+    var sig = await readSig();
+    if (!sig) return;
+    if (!baseSig) { baseSig = sig; return; }
+    if (changed(baseSig, sig) && !same(sig, dismissedSig)) showBanner(sig);
+  }
+  async function applyUpdate() {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+      }
+    } catch (e) {}
+    try { if (window.caches) { var keys = await caches.keys(); await Promise.all(keys.map(function (k) { return caches.delete(k); })); } } catch (e) {}
+    location.reload();
+  }
+  function showBanner(sig) {
+    shown = true;
+    var b = document.createElement('div');
+    b.id = 'updateBanner';
+    b.setAttribute('role', 'status');
+    b.dir = 'rtl';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);margin:0 auto;max-width:440px;z-index:100000;display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;border-radius:14px;background:#16253b;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 14px/1.4 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;border:1px solid rgba(255,255,255,.14);';
+    b.innerHTML = '<span style="font-size:20px">🔄</span>' +
+      '<span style="flex:1">حدث تحديث جديد للمنصة<br><small style="font-weight:400;opacity:.8">اضغط تحديث عشان تشوف الجديد</small></span>' +
+      '<button id="updateBannerBtn" style="border:0;border-radius:10px;padding:8px 14px;background:#1D6FC9;color:#fff;font:700 13px system-ui,Tahoma,sans-serif;cursor:pointer">تحديث</button>' +
+      '<button id="updateBannerX" aria-label="إغلاق" style="border:0;background:transparent;color:#fff;opacity:.7;font-size:20px;line-height:1;cursor:pointer;padding:2px 4px">×</button>';
+    document.body.appendChild(b);
+    $('updateBannerBtn').onclick = function () { $('updateBannerBtn').textContent = '...'; applyUpdate(); };
+    $('updateBannerX').onclick = function () { dismissedSig = sig; shown = false; b.remove(); };
+  }
+  window.addEventListener('load', function () { setTimeout(checkForUpdate, 4000); });
+  setInterval(checkForUpdate, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkForUpdate(); });
+  window.addEventListener('online', checkForUpdate);
+  window.__checkForUpdate = checkForUpdate;     // handy for testing from the console
+})();
+</script>
+
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

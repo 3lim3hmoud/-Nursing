@@ -1459,6 +1459,7 @@
   .res-tag.mcq { background: rgba(212,83,126,0.18); color: #A23961; }
   .res-tag.procedure { background: rgba(186,117,23,0.22); color: #95650F; }
   .res-tag.video { background: rgba(212,83,126,0.18); color: #A23961; }
+  .res-tag.images { background: rgba(127,90,240,0.18); color: #5B3BB8; }
   .res-tag.equipment { background: rgba(29,158,117,0.2); color: #0F6E56; }
 
   /* ─── PRACTICAL (dark/glass) CARD ─── */
@@ -1476,6 +1477,7 @@
   .subject-card.practical-card .res-tag.lectures,
   .subject-card.practical-card .res-tag.procedure,
   .subject-card.practical-card .res-tag.equipment,
+  .subject-card.practical-card .res-tag.images,
   .subject-card.practical-card .res-tag.video {
     background: rgba(255,255,255,0.14);
     color: #eef3f1;
@@ -4649,7 +4651,9 @@ const practicalSubjects = {
           { title: 'Nursing Procedures (Step by Step)', file: 'Nursing-Procedures.pdf' },
         ], equipment: [
           { title: 'Nursing Equipment (Equipment List)', file: 'Nursing-Equipment.pdf' },
-        ], video: [] } },
+        ], images: [
+          { title: 'Practical Exam Image Bank (158 Images)', file: 'Pediatric_Exam_Images.pdf' },
+        ] } },
     ],
   },
 };
@@ -4774,7 +4778,7 @@ function openPractical() {
         <span class="res-tag lectures">Lecture</span>
         <span class="res-tag procedure">Procedure</span>
         ${(s.files && s.files.equipment) ? '<span class="res-tag equipment">Equipment</span>' : ''}
-        <span class="res-tag video">Video</span>
+        ${(s.files && s.files.images) ? '<span class="res-tag images">Images</span>' : '<span class="res-tag video">Video</span>'}
       </div>
       ${progressBarHtml(prog)}
     </div>`;
@@ -4827,7 +4831,9 @@ function openPracticalSubject(idx) {
     { key: 'lecture', icon: '📖', label: 'Lecture', desc: 'Explanatory lecture for the practical topic', color: '#1D6FC9' },
     { key: 'procedure', icon: '🛠️', label: 'Procedure', desc: 'Step-by-step procedure / skill checklist', color: '#BA7517' },
     ...((s.files && s.files.equipment) ? [{ key: 'equipment', icon: '🧰', label: 'Equipment', desc: 'Equipment and supplies needed for each procedure', color: '#1D9E75' }] : []),
-    { key: 'video', icon: '🎥', label: 'Video', desc: 'Instructional video for the procedure', color: '#D4537E' },
+    ...((s.files && s.files.images)
+      ? [{ key: 'images', icon: '🖼️', label: 'Images', desc: 'Exam image bank with Arabic & English captions', color: '#7F5AF0' }]
+      : [{ key: 'video', icon: '🎥', label: 'Video', desc: 'Instructional video for the procedure', color: '#D4537E' }]),
   ];
 
   const basePath = `files/${currentYear}/practical/${currentTerm}/${s.slug}`;
@@ -4920,6 +4926,7 @@ function renderSubjects() {
           <span class="res-tag lectures">Lecture</span>
           <span class="res-tag procedure">Procedure</span>
           ${termPractical.some(x => x.files && x.files.equipment) ? '<span class="res-tag equipment">Equipment</span>' : ''}
+          ${termPractical.some(x => x.files && x.files.images) ? '<span class="res-tag images">Images</span>' : ''}
           <span class="res-tag video">Video</span>
         </div>
         ${progressBarHtml({ seen: practicalSeen, total: practicalTotal })}
@@ -5816,7 +5823,7 @@ let _accessDraft = {};
 let _accessStudents = [];
 const ACCESS_CAT_LABELS = {
   lectures: 'Lectures', summaries: 'Summaries', flashcards: 'Flashcards', mcq: 'MCQ Bank',
-  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video',
+  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video', images: 'عملي: Images',
 };
 function openAdminAccessPanel() {
   const sel = document.getElementById('accessGroupSelect');

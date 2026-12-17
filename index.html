@@ -1460,6 +1460,7 @@
   .res-tag.procedure { background: rgba(186,117,23,0.22); color: #95650F; }
   .res-tag.video { background: rgba(212,83,126,0.18); color: #A23961; }
   .res-tag.images { background: rgba(127,90,240,0.18); color: #5B3BB8; }
+  .res-tag.summary { background: rgba(14,154,167,0.18); color: #0A6F78; }
   .res-tag.equipment { background: rgba(29,158,117,0.2); color: #0F6E56; }
 
   /* ─── PRACTICAL (dark/glass) CARD ─── */
@@ -1478,6 +1479,7 @@
   .subject-card.practical-card .res-tag.procedure,
   .subject-card.practical-card .res-tag.equipment,
   .subject-card.practical-card .res-tag.images,
+  .subject-card.practical-card .res-tag.summary,
   .subject-card.practical-card .res-tag.video {
     background: rgba(255,255,255,0.14);
     color: #eef3f1;
@@ -4643,6 +4645,8 @@ const practicalSubjects = {
           { title: 'Equipment Checklists by Procedure (AR/EN)', file: 'Maternity_Equipment_Checklists.pdf' },
         ], images: [
           { title: 'Practical Exam Image Bank', file: 'Maternity_Exam_Images.pdf' },
+        ], summary: [
+          { title: 'Maternity Procedures — English Summary', file: 'maternity_procedures.html' },
         ] } },
     ],
     term2: [
@@ -4786,6 +4790,7 @@ function openPractical() {
         <span class="res-tag procedure">Procedure</span>
         ${(s.files && s.files.equipment) ? '<span class="res-tag equipment">Equipment</span>' : ''}
         ${(s.files && s.files.images) ? '<span class="res-tag images">Images</span>' : '<span class="res-tag video">Video</span>'}
+        ${(s.files && s.files.summary) ? '<span class="res-tag summary">Summary</span>' : ''}
       </div>
       ${progressBarHtml(prog)}
     </div>`;
@@ -4841,6 +4846,7 @@ function openPracticalSubject(idx) {
     ...((s.files && s.files.images)
       ? [{ key: 'images', icon: '🖼️', label: 'Images', desc: 'Exam image bank with Arabic & English captions', color: '#7F5AF0' }]
       : [{ key: 'video', icon: '🎥', label: 'Video', desc: 'Instructional video for the procedure', color: '#D4537E' }]),
+    ...((s.files && s.files.summary) ? [{ key: 'summary', icon: '📝', label: 'ملخص بالإنجليزي', desc: 'English summary of the procedures', color: '#0E9AA7' }] : []),
   ];
 
   const basePath = `files/${currentYear}/practical/${currentTerm}/${s.slug}`;
@@ -4934,6 +4940,7 @@ function renderSubjects() {
           <span class="res-tag procedure">Procedure</span>
           ${termPractical.some(x => x.files && x.files.equipment) ? '<span class="res-tag equipment">Equipment</span>' : ''}
           ${termPractical.some(x => x.files && x.files.images) ? '<span class="res-tag images">Images</span>' : ''}
+          ${termPractical.some(x => x.files && x.files.summary) ? '<span class="res-tag summary">Summary</span>' : ''}
           <span class="res-tag video">Video</span>
         </div>
         ${progressBarHtml({ seen: practicalSeen, total: practicalTotal })}
@@ -5830,7 +5837,7 @@ let _accessDraft = {};
 let _accessStudents = [];
 const ACCESS_CAT_LABELS = {
   lectures: 'Lectures', summaries: 'Summaries', flashcards: 'Flashcards', mcq: 'MCQ Bank',
-  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video', images: 'عملي: Images',
+  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video', images: 'عملي: Images', summary: 'عملي: ملخص بالإنجليزي',
 };
 function openAdminAccessPanel() {
   const sel = document.getElementById('accessGroupSelect');

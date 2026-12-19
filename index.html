@@ -4647,7 +4647,7 @@ const practicalSubjects = {
         ], images: [
           { title: 'Practical Exam Image Bank', file: 'Maternity_Exam_Images.pdf' },
         ], summary: [
-          { title: 'Maternity Procedures — English Summary', file: 'maternity_procedures.html' },
+          { title: 'Theoretical Summary: 22 Topics (EN / AR)', file: 'Theoretical_Summary_22_Topics.pdf' },
         ] } },
     ],
     term2: [
@@ -4847,7 +4847,7 @@ function openPracticalSubject(idx) {
     ...((s.files && s.files.images)
       ? [{ key: 'images', icon: '🖼️', label: 'Images', desc: 'Exam image bank with Arabic & English captions', color: '#7F5AF0' }]
       : [{ key: 'video', icon: '🎥', label: 'Video', desc: 'Instructional video for the procedure', color: '#D4537E' }]),
-    ...((s.files && s.files.summary) ? [{ key: 'summary', icon: '📝', label: 'ملخص بالإنجليزي', desc: 'English summary of the procedures', color: '#0E9AA7' }] : []),
+    ...((s.files && s.files.summary) ? [{ key: 'summary', icon: '📝', label: 'Summary', desc: 'Bilingual theoretical summary of 22 topics', color: '#0E9AA7' }] : []),
   ];
 
   const basePath = `files/${currentYear}/practical/${currentTerm}/${s.slug}`;
@@ -5838,7 +5838,7 @@ let _accessDraft = {};
 let _accessStudents = [];
 const ACCESS_CAT_LABELS = {
   lectures: 'Lectures', summaries: 'Summaries', flashcards: 'Flashcards', mcq: 'MCQ Bank',
-  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video', images: 'عملي: Images', summary: 'عملي: ملخص بالإنجليزي',
+  lecture: 'عملي: Lecture', procedure: 'عملي: Procedure', equipment: 'عملي: Equipment', video: 'عملي: Video', images: 'عملي: Images', summary: 'عملي: Summary',
 };
 function openAdminAccessPanel() {
   const sel = document.getElementById('accessGroupSelect');
